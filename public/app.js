@@ -70,6 +70,14 @@
   function saveLocal() {
     localStorage.setItem('tripsync_expenses', JSON.stringify(state.expenses));
     localStorage.setItem('tripsync_documents', JSON.stringify(state.documents));
+    fetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        expenses: state.expenses,
+        documents: state.documents
+      })
+    }).catch(() => {});
   }
 
   // Secret Admin Sign-In Detection
@@ -142,6 +150,19 @@
     }
 
     expDateInput.value = new Date().toISOString().slice(0, 10);
+
+    try {
+      const res = await fetch('/api/state');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.blobConfigured) {
+          state.expenses = data.expenses || [];
+          state.documents = data.documents || [];
+          localStorage.setItem('tripsync_expenses', JSON.stringify(state.expenses));
+          localStorage.setItem('tripsync_documents', JSON.stringify(state.documents));
+        }
+      }
+    } catch {}
 
     renderAll();
     connectAbly();
