@@ -191,7 +191,7 @@
   }
 
   function connectAbly() {
-    const ably = new Ably.Realtime.Promise({
+    const ably = new Ably.Realtime({
       authUrl: `/api/ably-token?clientId=${encodeURIComponent(state.user.id)}`
     });
     state.ably = ably;
@@ -199,9 +199,9 @@
     const channel = ably.channels.get('tripsync-room');
     state.channel = channel;
 
-    const syncPresence = async () => {
-      try {
-        const members = await channel.presence.get();
+    const syncPresence = () => {
+      channel.presence.get((err, members) => {
+        if (err || !members) return;
         state.members = members.map(m => ({
           ...m.data,
           id: m.clientId,
@@ -210,7 +210,7 @@
         renderMembers();
         updateMapMarkers();
         renderExpenses();
-      } catch {}
+      });
     };
 
     ably.connection.on('failed', (err) => {
@@ -218,18 +218,17 @@
       userBadge.textContent = `${state.user.name} (Offline)`;
     });
 
-    ably.connection.on('connected', async () => {
-      try {
-        await channel.attach();
+    ably.connection.on('connected', () => {
+      channel.attach((err) => {
+        if (err) return;
         channel.presence.subscribe(['enter', 'update', 'leave'], syncPresence);
-        await channel.presence.enter(state.user);
-        await syncPresence();
-      } catch (err) {
-        console.error('Ably presence error:', err);
-      }
+        channel.presence.enter(state.user, () => {
+          syncPresence();
+        });
+      });
     });
 
-    setInterval(syncPresence, 5000);
+    setInterval(syncPresence, 4000);
 
     // Real-time events
     channel.subscribe('expense-added', (msg) => {
