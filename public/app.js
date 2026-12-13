@@ -199,19 +199,31 @@
     state.channel = channel;
 
     const syncPresence = async () => {
-      const members = await channel.presence.get();
-      state.members = members.map(m => ({
-        ...m.data,
-        id: m.clientId,
-        online: true
-      }));
-      renderMembers();
-      updateMapMarkers();
-      renderExpenses();
+      try {
+        const members = await channel.presence.get();
+        state.members = members.map(m => ({
+          ...m.data,
+          id: m.clientId,
+          online: true
+        }));
+        renderMembers();
+        updateMapMarkers();
+        renderExpenses();
+      } catch {}
     };
 
-    channel.presence.subscribe(['enter', 'update', 'leave'], syncPresence);
-    channel.presence.enter(state.user).then(syncPresence);
+    ably.connection.on('connected', async () => {
+      try {
+        await channel.attach();
+        channel.presence.subscribe(['enter', 'update', 'leave'], syncPresence);
+        await channel.presence.enter(state.user);
+        await syncPresence();
+      } catch (err) {
+        console.error('Ably presence error:', err);
+      }
+    });
+
+    setInterval(syncPresence, 5000);
 
     // Real-time events
     channel.subscribe('expense-added', (msg) => {
