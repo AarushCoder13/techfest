@@ -48,8 +48,7 @@
   const adminOnlyNote = document.getElementById('admin-only-note');
   const expenseForm = document.getElementById('expense-form');
   const expDateInput = document.getElementById('exp-date');
-  const splitMembersList = document.getElementById('split-members-list');
-  const selectAllSplitBtn = document.getElementById('select-all-split');
+  const expSplitCountInput = document.getElementById('exp-split-count');
   const expenseListEl = document.getElementById('expense-list');
   const totalExpenseEl = document.getElementById('total-expense');
   const expenseCountEl = document.getElementById('expense-count');
@@ -323,12 +322,6 @@
   }
 
   // ================= EXPENSES =================
-  selectAllSplitBtn.addEventListener('click', () => {
-    const boxes = splitMembersList.querySelectorAll('input[type="checkbox"]');
-    const allChecked = Array.from(boxes).every(b => b.checked);
-    boxes.forEach(b => (b.checked = !allChecked));
-  });
-
   expenseForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!state.user.isAdmin) return;
@@ -336,21 +329,14 @@
     const title = document.getElementById('exp-title').value.trim();
     const amount = parseFloat(document.getElementById('exp-amount').value);
     const date = expDateInput.value;
-    const splitBetween = Array.from(
-      splitMembersList.querySelectorAll('input[type="checkbox"]:checked')
-    ).map(cb => cb.value);
-
-    if (splitBetween.length === 0) {
-      alert('Please select at least one person to split this expense.');
-      return;
-    }
+    const splitCount = Math.max(1, parseInt(expSplitCountInput.value, 10) || 1);
 
     const expense = {
       id: crypto.randomUUID(),
       title,
       amount: Number(amount.toFixed(2)),
       date,
-      splitBetween,
+      splitCount,
       addedBy: state.user.name,
       createdAt: new Date().toISOString()
     };
@@ -362,6 +348,7 @@
 
     expenseForm.reset();
     expDateInput.value = new Date().toISOString().slice(0, 10);
+    expSplitCountInput.value = 1;
   });
 
   async function deleteExpense(id) {
@@ -374,56 +361,32 @@
   }
 
   function renderExpenses() {
-    splitMembersList.innerHTML = state.members
-      .map(
-        m => `
-      <label class="split-chip">
-        <input type="checkbox" value="${escapeHtml(m.name)}" checked />
-        <span>${escapeHtml(m.name)}</span>
-      </label>`
-      )
-      .join('');
-
     let total = 0;
-    const perPerson = {};
-    state.members.forEach(m => (perPerson[m.name] = 0));
+    let totalPerPersonShare = 0;
 
     state.expenses.forEach(exp => {
       total += exp.amount;
-      const count = exp.splitBetween.length || 1;
-      const share = exp.amount / count;
-      exp.splitBetween.forEach(person => {
-        perPerson[person] = (perPerson[person] || 0) + share;
-      });
+      const count = exp.splitCount || (exp.splitBetween ? exp.splitBetween.length : 1) || 1;
+      totalPerPersonShare += exp.amount / count;
     });
 
     totalExpenseEl.textContent = `₹${total.toFixed(2)}`;
     expenseCountEl.textContent = `${state.expenses.length} ${state.expenses.length === 1 ? 'entry' : 'entries'}`;
-    const myTotal = perPerson[state.user?.name] || 0;
-    myShareEl.textContent = `₹${myTotal.toFixed(2)}`;
+    myShareEl.textContent = `₹${totalPerPersonShare.toFixed(2)}`;
 
-    const entries = Object.entries(perPerson);
-    personSummaryList.innerHTML = entries.length
-      ? entries
-          .map(
-            ([name, amt]) => `
-        <div class="person-summary-item">
-          <span>${escapeHtml(name)}</span>
-          <strong>₹${amt.toFixed(2)}</strong>
-        </div>`
-          )
-          .join('')
-      : '<p class="muted">No expenses recorded yet.</p>';
+    personSummaryList.innerHTML = `<div class="person-summary-item"><span>Total Per-Person Share</span><strong>₹${totalPerPersonShare.toFixed(2)}</strong></div>`;
 
     expenseListEl.innerHTML = state.expenses.length
       ? state.expenses
-          .map(
-            exp => `
+          .map(exp => {
+            const count = exp.splitCount || (exp.splitBetween ? exp.splitBetween.length : 1) || 1;
+            const each = (exp.amount / count).toFixed(2);
+            return `
         <div class="expense-item">
           <div>
             <strong>${escapeHtml(exp.title)}</strong>
             <div class="expense-meta">
-              ${escapeHtml(exp.date)} • Split: ${escapeHtml(exp.splitBetween.join(', '))}
+              ${escapeHtml(exp.date)} • Divided by ${count} (₹${each} each)
             </div>
           </div>
           <div class="expense-right">
@@ -434,8 +397,8 @@
                 : ''
             }
           </div>
-        </div>`
-          )
+        </div>`;
+          })
           .join('')
       : '<p class="muted">No expenses yet.</p>';
   }
