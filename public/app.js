@@ -190,7 +190,7 @@
   }
 
   function connectAbly() {
-    const ably = new Ably.Realtime({
+    const ably = new Ably.Realtime.Promise({
       authUrl: `/api/ably-token?clientId=${encodeURIComponent(state.user.id)}`
     });
     state.ably = ably;
