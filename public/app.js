@@ -661,7 +661,7 @@
   }
 
   // ================= DOCUMENTS VAULT =================
-  docForm.addEventListener('submit', (e) => {
+  docForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = document.getElementById('doc-title').value.trim();
     const ownerName = document.getElementById('doc-owner').value.trim();
@@ -670,8 +670,18 @@
     const file = fileInput.files[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
+    const submitBtn = docForm.querySelector('button[type="submit"]');
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Uploading...';
+
+    try {
+      const { upload } = await import('https://esm.sh/@vercel/blob/client');
+      const blob = await upload(file.name, file, {
+        access: 'public',
+        handleUploadUrl: '/api/upload'
+      });
+
       const doc = {
         id: crypto.randomUUID(),
         title,
@@ -679,7 +689,7 @@
         category,
         fileName: file.name,
         size: file.size,
-        url: reader.result,
+        url: blob.url,
         uploadedAt: new Date().toISOString()
       };
       state.documents.unshift(doc);
@@ -687,8 +697,12 @@
       renderDocuments();
       if (state.channel) state.channel.publish('document-added', doc);
       docForm.reset();
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      alert('Upload failed: ' + err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
   });
 
   docSearch.addEventListener('input', renderDocuments);
