@@ -117,6 +117,7 @@
       location: null
     };
     localStorage.setItem('tripsync_uid', user.id);
+    localStorage.setItem('tripsync_user', JSON.stringify(user));
 
     nameInput.value = '';
     nameInput.type = 'text';
@@ -130,6 +131,7 @@
   logoutBtn.addEventListener('click', () => {
     if (state.ably) state.ably.close();
     if (state.watchId !== null) navigator.geolocation.clearWatch(state.watchId);
+    localStorage.removeItem('tripsync_user');
     state.user = null;
     appScreen.classList.add('hidden');
     signinScreen.classList.remove('hidden');
@@ -738,5 +740,13 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  // Auto-login on refresh if user was signed in
+  const savedUser = localStorage.getItem('tripsync_user');
+  if (savedUser) {
+    try {
+      startApp(JSON.parse(savedUser));
+    } catch {}
   }
 })();
