@@ -676,10 +676,11 @@
     submitBtn.textContent = 'Uploading...';
 
     try {
-      const { upload } = await import('https://esm.sh/@vercel/blob/client');
+      const { upload } = await import('https://esm.sh/@vercel/blob/client?bundle');
       const blob = await upload(file.name, file, {
         access: 'public',
-        handleUploadUrl: '/api/upload'
+        handleUploadUrl: '/api/upload',
+        multipart: true
       });
 
       const doc = {
