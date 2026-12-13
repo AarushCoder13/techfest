@@ -239,6 +239,38 @@
     </nav>
   </div>
 
+  <!-- EDIT DOCUMENT MODAL -->
+  <div id="edit-doc-modal" class="modal hidden">
+    <div class="modal-card" style="text-align:left; max-width:400px;">
+      <h3>Edit Document</h3>
+      <form id="edit-doc-form">
+        <input type="hidden" id="edit-doc-id" />
+        <div class="form-group">
+          <label for="edit-doc-title">Document Name</label>
+          <input type="text" id="edit-doc-title" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-doc-owner">Whose Document</label>
+          <input type="text" id="edit-doc-owner" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-doc-category">Category</label>
+          <select id="edit-doc-category">
+            <option value="ID / Passport">ID / Passport</option>
+            <option value="Tickets">Tickets</option>
+            <option value="Hotel / Stay">Hotel / Stay</option>
+            <option value="Passes / Permits">Passes / Permits</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button type="button" id="cancel-edit-doc" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- INCOMING CALL MODAL -->
   <div id="incoming-call-modal" class="modal hidden">
     <div class="modal-card">

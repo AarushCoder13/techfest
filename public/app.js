@@ -726,24 +726,40 @@
   }
   window.__deleteDocument = deleteDocument;
 
+  const editDocModal = document.getElementById('edit-doc-modal');
+  const editDocForm = document.getElementById('edit-doc-form');
+  const cancelEditDocBtn = document.getElementById('cancel-edit-doc');
+
   function editDocument(id) {
     const doc = state.documents.find(d => d.id === id);
     if (!doc) return;
-    const newTitle = prompt('Document Name:', doc.title);
-    if (newTitle === null) return;
-    const newOwner = prompt('Whose Document:', doc.ownerName);
-    if (newOwner === null) return;
-    const newCategory = prompt('Category (ID / Passport, Tickets, Hotel / Stay, Passes / Permits, Other):', doc.category);
-    if (newCategory === null) return;
+    document.getElementById('edit-doc-id').value = doc.id;
+    document.getElementById('edit-doc-title').value = doc.title;
+    document.getElementById('edit-doc-owner').value = doc.ownerName;
+    document.getElementById('edit-doc-category').value = doc.category || 'Other';
+    editDocModal.classList.remove('hidden');
+  }
+  window.__editDocument = editDocument;
 
-    doc.title = newTitle.trim() || doc.title;
-    doc.ownerName = newOwner.trim() || doc.ownerName;
-    doc.category = newCategory.trim() || doc.category;
+  cancelEditDocBtn.addEventListener('click', () => {
+    editDocModal.classList.add('hidden');
+  });
+
+  editDocForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('edit-doc-id').value;
+    const doc = state.documents.find(d => d.id === id);
+    if (!doc) return;
+
+    doc.title = document.getElementById('edit-doc-title').value.trim() || doc.title;
+    doc.ownerName = document.getElementById('edit-doc-owner').value.trim() || doc.ownerName;
+    doc.category = document.getElementById('edit-doc-category').value;
+
     saveLocal();
     renderDocuments();
     if (state.channel) state.channel.publish('document-updated', doc);
-  }
-  window.__editDocument = editDocument;
+    editDocModal.classList.add('hidden');
+  });
 
   function renderDocuments() {
     const q = docSearch.value.trim().toLowerCase();
