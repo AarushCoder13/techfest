@@ -1,6 +1,18 @@
 (() => {
   const ADMIN_SECRET = '@admin2027';
 
+  const STATIC_DOCS = [
+    { id: 'static-1', title: 'Aarush Ticket', ownerName: 'Aarush', category: 'Tickets', fileName: 'AARUSH TICKEt.pdf', size: 43641, url: '/AARUSH%20TICKEt.pdf' },
+    { id: 'static-2', title: 'Aarush Techfest Pass', ownerName: 'Aarush', category: 'Passes / Permits', fileName: 'AARUSH_KAILASH_SHAH_Techfest_Pass (1).pdf', size: 3839873, url: '/AARUSH_KAILASH_SHAH_Techfest_Pass%20(1).pdf' },
+    { id: 'static-3', title: 'Abhibus Ticket 1', ownerName: 'Everyone', category: 'Tickets', fileName: 'Abhibus_AZ5845634124.pdf', size: 22846, url: '/Abhibus_AZ5845634124.pdf' },
+    { id: 'static-4', title: 'Abhibus Ticket 2', ownerName: 'Everyone', category: 'Tickets', fileName: 'Abhibus_AZ5845688120.pdf', size: 22750, url: '/Abhibus_AZ5845688120.pdf' },
+    { id: 'static-5', title: 'Ronald Techfest Pass', ownerName: 'Ronald', category: 'Passes / Permits', fileName: 'Ronald_Maryan_Rodriques_Techfest_Pass (1).pdf', size: 3825082, url: '/Ronald_Maryan_Rodriques_Techfest_Pass%20(1).pdf' },
+    { id: 'static-6', title: 'Ticket', ownerName: 'Everyone', category: 'Tickets', fileName: 'Ticket.pdf', size: 44067, url: '/Ticket.pdf' },
+    { id: 'static-7', title: 'Pass Image 1', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-12 at 9.23.25 PM.jpeg', size: 72347, url: '/WhatsApp%20Image%202026-12-12%20at%209.23.25%20PM.jpeg' },
+    { id: 'static-8', title: 'Pass Image 2', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-13 at 12.11.17 PM.jpeg', size: 54440, url: '/WhatsApp%20Image%202026-12-13%20at%2012.11.17%20PM.jpeg' },
+    { id: 'static-9', title: 'Kartik Techfest Pass', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf', size: 125327, url: '/share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf' }
+  ];
+
   const state = {
     user: null,
     members: [],
@@ -165,6 +177,12 @@
         }
       }
     } catch {}
+
+    STATIC_DOCS.forEach(sd => {
+      if (!state.documents.some(d => d.id === sd.id)) {
+        state.documents.push(sd);
+      }
+    });
 
     renderAll();
     connectAbly();
