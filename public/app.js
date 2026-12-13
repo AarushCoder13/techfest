@@ -151,6 +151,7 @@
 
   async function startApp(user) {
     state.user = user;
+    state.members = [{ ...user, online: true }];
     signinScreen.classList.add('hidden');
     appScreen.classList.remove('hidden');
 
@@ -211,6 +212,11 @@
         renderExpenses();
       } catch {}
     };
+
+    ably.connection.on('failed', (err) => {
+      console.error('Ably connection failed:', err);
+      userBadge.textContent = `${state.user.name} (Offline)`;
+    });
 
     ably.connection.on('connected', async () => {
       try {
