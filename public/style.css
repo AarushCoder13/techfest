@@ -464,7 +464,7 @@ select:focus {
   right: 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   background: rgba(17, 24, 39, 0.96);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
