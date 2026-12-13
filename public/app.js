@@ -224,6 +224,15 @@
       renderDocuments();
     });
 
+    channel.subscribe('document-updated', (msg) => {
+      const idx = state.documents.findIndex(d => d.id === msg.data.id);
+      if (idx !== -1) {
+        state.documents[idx] = msg.data;
+        saveLocal();
+        renderDocuments();
+      }
+    });
+
     // WebRTC Signaling over Ably
     channel.subscribe('call-offer', (msg) => {
       if (msg.data.targetUserId === state.user.id) {
@@ -717,6 +726,25 @@
   }
   window.__deleteDocument = deleteDocument;
 
+  function editDocument(id) {
+    const doc = state.documents.find(d => d.id === id);
+    if (!doc) return;
+    const newTitle = prompt('Document Name:', doc.title);
+    if (newTitle === null) return;
+    const newOwner = prompt('Whose Document:', doc.ownerName);
+    if (newOwner === null) return;
+    const newCategory = prompt('Category (ID / Passport, Tickets, Hotel / Stay, Passes / Permits, Other):', doc.category);
+    if (newCategory === null) return;
+
+    doc.title = newTitle.trim() || doc.title;
+    doc.ownerName = newOwner.trim() || doc.ownerName;
+    doc.category = newCategory.trim() || doc.category;
+    saveLocal();
+    renderDocuments();
+    if (state.channel) state.channel.publish('document-updated', doc);
+  }
+  window.__editDocument = editDocument;
+
   function renderDocuments() {
     const q = docSearch.value.trim().toLowerCase();
     const filtered = state.documents.filter(
@@ -739,6 +767,7 @@
           </div>
           <div class="doc-actions">
             <a href="${d.url}" target="_blank" class="btn btn-primary btn-xs">View</a>
+            <button class="btn btn-ghost btn-xs" onclick="window.__editDocument('${d.id}')">Edit</button>
             <a href="${d.url}" download="${escapeHtml(d.fileName)}" class="btn btn-ghost btn-xs">Save</a>
             <button class="btn btn-danger btn-xs" onclick="window.__deleteDocument('${d.id}')">✕</button>
           </div>
