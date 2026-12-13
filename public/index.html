@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TripSync — Group Trip Manager</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SIGN-IN SCREEN -->
+  <div id="signin-screen" class="signin-screen">
+    <div class="signin-card">
+      <div class="brand-badge">
+        <img src="logo.png" alt="TripSync Logo" class="brand-logo" />
+        <span>TripSync</span>
+      </div>
+      <h1>Join Your Trip</h1>
+      <p class="subtitle">Enter your name to access expenses, live map, in-app calls &amp; documents.</p>
+
+      <form id="signin-form" autocomplete="off">
+        <div class="form-group">
+          <label for="name-input">Your Name</label>
+          <input
+            type="text"
+            id="name-input"
+            placeholder="Type your name..."
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Hidden Admin Display Name Box (opens only when @admin2027 is typed) -->
+        <div id="admin-name-group" class="form-group hidden">
+          <label for="admin-display-name">Display Name</label>
+          <input
+            type="text"
+            id="admin-display-name"
+            placeholder="Enter your display name..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Enter Trip</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" class="app-screen hidden">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <span class="logo">
+          <img src="logo.png" alt="TripSync Logo" class="top-logo" />
+          <span>TripSync</span>
+        </span>
+      </div>
+      <div class="top-bar-right">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" title="Switch User">Switch</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: EXPENSES & SUMMARY -->
+      <section id="tab-expenses" class="tab-panel active">
+        <div class="section-header">
+          <h2>Daily Expenses</h2>
+          <span id="admin-only-note" class="pill hidden">Admin Mode</span>
+        </div>
+
+        <!-- End of Trip Summary -->
+        <div class="summary-grid">
+          <div class="card summary-card highlight">
+            <div class="summary-label">Total Trip Expense</div>
+            <div id="total-expense" class="summary-value">₹0.00</div>
+            <div id="expense-count" class="summary-sub">0 entries</div>
+          </div>
+          <div class="card summary-card">
+            <div class="summary-label">Your Share</div>
+            <div id="my-share" class="summary-value">₹0.00</div>
+            <div class="summary-sub">Based on splits</div>
+          </div>
+        </div>
+
+        <!-- Per-Person Summary -->
+        <div class="card">
+          <h3>End-of-Trip Per-Person Summary</h3>
+          <div id="person-summary-list" class="person-summary-list">
+            <p class="muted">No expenses recorded yet.</p>
+          </div>
+        </div>
+
+        <!-- Admin-Only Add Expense Form -->
+        <div id="add-expense-card" class="card hidden">
+          <h3>Add Daily Expense</h3>
+          <form id="expense-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exp-title">Expense Name</label>
+                <input type="text" id="exp-title" placeholder="e.g., Dinner, Taxi, Hotel" required />
+              </div>
+              <div class="form-group">
+                <label for="exp-amount">Price (₹)</label>
+                <input type="number" id="exp-amount" step="0.01" min="0.01" placeholder="0.00" required />
+              </div>
+              <div class="form-group">
+                <label for="exp-date">Date</label>
+                <input type="date" id="exp-date" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="split-header">
+                <label>Divisible By (Select People)</label>
+                <button type="button" id="select-all-split" class="btn btn-ghost btn-xs">Select All</button>
+              </div>
+              <div id="split-members-list" class="split-checkboxes"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Add Expense</button>
+          </form>
+        </div>
+
+        <!-- Expense History -->
+        <div class="card">
+          <h3>Expense History</h3>
+          <div id="expense-list" class="expense-list">
+            <p class="muted">No expenses yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE LOCATION TRACKING -->
+      <section id="tab-map" class="tab-panel">
+        <div class="section-header">
+          <h2>Live Location</h2>
+          <div class="map-actions">
+            <button id="share-loc-btn" class="btn btn-primary btn-sm">Share My Location</button>
+            <button id="sim-loc-btn" class="btn btn-ghost btn-sm" title="For testing without GPS">Simulate</button>
+          </div>
+        </div>
+
+        <div class="card map-card">
+          <div id="map" class="map-container"></div>
+        </div>
+
+        <div class="card">
+          <h3>Trip Members</h3>
+          <div id="location-members-list" class="members-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: IN-APP CALLING -->
+      <section id="tab-calls" class="tab-panel">
+        <div class="section-header">
+          <h2>In-App Voice Call</h2>
+          <span class="pill">WebRTC Direct</span>
+        </div>
+        <p class="muted mb-12">Call any online trip member directly through the app — no phone number or cellular network needed.</p>
+
+        <div class="card">
+          <h3>Members</h3>
+          <div id="call-members-list" class="members-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DOCUMENTS VAULT -->
+      <section id="tab-documents" class="tab-panel">
+        <div class="section-header">
+          <h2>Documents Vault</h2>
+          <span class="pill">Shared</span>
+        </div>
+
+        <div class="card">
+          <h3>Upload Document</h3>
+          <form id="doc-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="doc-title">Document Name</label>
+                <input type="text" id="doc-title" placeholder="e.g., Flight Ticket, Aadhaar, Hotel" required />
+              </div>
+              <div class="form-group">
+                <label for="doc-owner">Whose Document</label>
+                <input type="text" id="doc-owner" placeholder="Person's name" required />
+              </div>
+              <div class="form-group">
+                <label for="doc-category">Category</label>
+                <select id="doc-category">
+                  <option value="ID / Passport">ID / Passport</option>
+                  <option value="Tickets">Tickets</option>
+                  <option value="Hotel / Stay">Hotel / Stay</option>
+                  <option value="Passes / Permits">Passes / Permits</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="doc-file">Choose File (Image, PDF, etc.)</label>
+              <input type="file" id="doc-file" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Upload Document</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="split-header">
+            <h3>Stored Documents</h3>
+            <input type="text" id="doc-search" class="search-input" placeholder="Filter by name or owner..." />
+          </div>
+          <div id="documents-list" class="documents-list">
+            <p class="muted">No documents uploaded yet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-expenses">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">Expenses</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-map">
+        <span class="nav-icon">📍</span>
+        <span class="nav-label">Live Map</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-calls">
+        <span class="nav-icon">📞</span>
+        <span class="nav-label">Call</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-documents">
+        <span class="nav-icon">📄</span>
+        <span class="nav-label">Documents</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- INCOMING CALL MODAL -->
+  <div id="incoming-call-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="call-avatar">📞</div>
+      <h3 id="incoming-caller-name">Incoming Call...</h3>
+      <p class="muted">In-app voice call</p>
+      <div class="modal-actions">
+        <button id="accept-call-btn" class="btn btn-success">Accept</button>
+        <button id="reject-call-btn" class="btn btn-danger">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE CALL BAR -->
+  <div id="active-call-bar" class="active-call-bar hidden">
+    <div class="call-info">
+      <span class="pulse-dot"></span>
+      <span id="active-call-peer">In call</span>
+      <span id="call-timer" class="call-timer">00:00</span>
+    </div>
+    <div class="call-controls">
+      <button id="mute-btn" class="btn btn-ghost btn-sm">Mute</button>
+      <button id="end-call-btn" class="btn btn-danger btn-sm">End Call</button>
+    </div>
+  </div>
+
+  <audio id="remote-audio" autoplay playsinline></audio>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
