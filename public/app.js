@@ -12,7 +12,12 @@
     { id: 'static-8', title: 'Pass Image 2', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-13 at 12.11.17 PM.jpeg', size: 54440, url: '/WhatsApp%20Image%202026-12-13%20at%2012.11.17%20PM.jpeg' },
     { id: 'static-9', title: 'Kartik Techfest Pass', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf', size: 125327, url: '/share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf' },
     { id: 'static-10', title: 'Darshil Techfest Pass', ownerName: 'Darshil', category: 'Passes / Permits', fileName: 'DARSHIL_RANJITSINH_POWAR_Techfest_Pass (2).pdf', size: 3316665, url: '/DARSHIL_RANJITSINH_POWAR_Techfest_Pass%20(2).pdf' },
-    { id: 'static-11', title: 'Kartik Techfest Pass (Full)', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'KARTIK_PARIKSHIT_KADAM_Techfest_Pass (1).pdf', size: 3336367, url: '/KARTIK_PARIKSHIT_KADAM_Techfest_Pass%20(1).pdf' }
+    { id: 'static-11', title: 'Kartik Techfest Pass (Full)', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'KARTIK_PARIKSHIT_KADAM_Techfest_Pass (1).pdf', size: 3336367, url: '/KARTIK_PARIKSHIT_KADAM_Techfest_Pass%20(1).pdf' },
+    { id: 'static-12', title: 'Om Jadhav Aadhaar Card', ownerName: 'Om Jadhav', category: 'ID / Passport', fileName: 'Adhaar Card om jadhav.pdf', size: 1183697, url: '/Adhaar%20Card%20om%20jadhav.pdf' },
+    { id: 'static-13', title: 'EAadhaar', ownerName: 'Everyone', category: 'ID / Passport', fileName: 'EAadhaar_2085208670192820160924160109_07122026212636.pdf', size: 1188062, url: '/EAadhaar_2085208670192820160924160109_07122026212636.pdf' },
+    { id: 'static-14', title: 'Om Jadhav Techfest Pass', ownerName: 'Om Jadhav', category: 'Passes / Permits', fileName: 'TechFest Pass om jadhav.pdf', size: 3882049, url: '/TechFest%20Pass%20om%20jadhav.pdf' },
+    { id: 'static-15', title: 'Pass Image 3', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-12 at 10.53.06 PM.jpeg', size: 89932, url: '/WhatsApp%20Image%202026-12-12%20at%2010.53.06%20PM.jpeg' },
+    { id: 'static-16', title: 'Om Jadhav Workshop Pass', ownerName: 'Om Jadhav', category: 'Passes / Permits', fileName: 'Workshop Pass om jadhav.pdf', size: 43876, url: '/Workshop%20Pass%20om%20jadhav.pdf' }
   ];
 
   const state = {
