@@ -20,6 +20,13 @@
     { id: 'static-18', title: 'S0T1000156 Ticket', ownerName: 'Everyone', category: 'Tickets', fileName: 'S0T1000156_2611111149003.pdf', size: 492145, url: '/S0T1000156_2611111149003.pdf' }
   ];
 
+  const STATIC_TIMETABLE = [
+    { id: 'tt-1', day: '15 Dec 2026 (Tue)', time: '9:00 AM – 6:00 PM', title: 'Agentic AI Workshop', notes: 'Full Day • IIT Bombay' },
+    { id: 'tt-2', day: '15 Dec 2026 (Tue)', time: '11:00 AM – 12:20 PM', title: 'ZeroCode Wildcard', notes: '1 hr 20 min • IIT Bombay (Overlaps with Agentic AI Workshop)' },
+    { id: 'tt-3', day: '15 Dec 2026 (Tue)', time: 'To Be Confirmed', title: 'SparkX Wildcard', notes: 'IIT Bombay (Confirm timing with organizers)' },
+    { id: 'tt-4', day: '16 Dec 2026 (Wed)', time: '9:00 AM – 6:00 PM', title: 'Agentic AI Workshop – Day 2', notes: 'Full Day • IIT Bombay' }
+  ];
+
   const state = {
     user: null,
     members: [],
@@ -197,6 +204,12 @@
     STATIC_DOCS.forEach(sd => {
       if (!state.documents.some(d => d.id === sd.id)) {
         state.documents.push(sd);
+      }
+    });
+
+    STATIC_TIMETABLE.forEach(st => {
+      if (!state.timetable.some(t => t.id === st.id)) {
+        state.timetable.push(st);
       }
     });
 
