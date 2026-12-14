@@ -16,7 +16,8 @@
     { id: 'static-14', title: 'Om Jadhav Techfest Pass', ownerName: 'Om Jadhav', category: 'Passes / Permits', fileName: 'TechFest Pass om jadhav.pdf', size: 3882049, url: '/TechFest%20Pass%20om%20jadhav.pdf' },
     { id: 'static-15', title: 'Pass Image 3', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-12 at 10.53.06 PM.jpeg', size: 89932, url: '/WhatsApp%20Image%202026-12-12%20at%2010.53.06%20PM.jpeg' },
     { id: 'static-16', title: 'Om Jadhav Workshop Pass', ownerName: 'Om Jadhav', category: 'Passes / Permits', fileName: 'Workshop Pass om jadhav.pdf', size: 43876, url: '/Workshop%20Pass%20om%20jadhav.pdf' },
-    { id: 'static-17', title: 'Aarush Aadhar', ownerName: 'Aarush', category: 'ID / Passport', fileName: 'Aarush Aadhar.pdf', size: 947831, url: '/Aarush%20Aadhar.pdf' }
+    { id: 'static-17', title: 'Aarush Aadhar', ownerName: 'Aarush', category: 'ID / Passport', fileName: 'Aarush Aadhar.pdf', size: 947831, url: '/Aarush%20Aadhar.pdf' },
+    { id: 'static-18', title: 'S0T1000156 Ticket', ownerName: 'Everyone', category: 'Tickets', fileName: 'S0T1000156_2611111149003.pdf', size: 492145, url: '/S0T1000156_2611111149003.pdf' }
   ];
 
   const state = {
