@@ -25,6 +25,7 @@
     members: [],
     expenses: JSON.parse(localStorage.getItem('tripsync_expenses') || '[]'),
     documents: JSON.parse(localStorage.getItem('tripsync_documents') || '[]'),
+    timetable: JSON.parse(localStorage.getItem('tripsync_timetable') || '[]'),
     ably: null,
     channel: null,
     map: null,
@@ -85,9 +86,15 @@
   const docSearch = document.getElementById('doc-search');
   const documentsList = document.getElementById('documents-list');
 
+  // Time Table DOM
+  const addTimetableCard = document.getElementById('add-timetable-card');
+  const timetableForm = document.getElementById('timetable-form');
+  const timetableList = document.getElementById('timetable-list');
+
   function saveLocal() {
     localStorage.setItem('tripsync_expenses', JSON.stringify(state.expenses));
     localStorage.setItem('tripsync_documents', JSON.stringify(state.documents));
+    localStorage.setItem('tripsync_timetable', JSON.stringify(state.timetable));
     fetch('/api/state', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -164,9 +171,11 @@
     userBadge.textContent = user.isAdmin ? `${user.name} (Admin)` : user.name;
     if (user.isAdmin) {
       addExpenseCard.classList.remove('hidden');
+      addTimetableCard.classList.remove('hidden');
       adminOnlyNote.classList.remove('hidden');
     } else {
       addExpenseCard.classList.add('hidden');
+      addTimetableCard.classList.add('hidden');
       adminOnlyNote.classList.add('hidden');
     }
 
@@ -274,6 +283,20 @@
       }
     });
 
+    channel.subscribe('timetable-added', (msg) => {
+      if (!state.timetable.some(t => t.id === msg.data.id)) {
+        state.timetable.push(msg.data);
+        saveLocal();
+        renderTimetable();
+      }
+    });
+
+    channel.subscribe('timetable-deleted', (msg) => {
+      state.timetable = state.timetable.filter(t => t.id !== msg.data.id);
+      saveLocal();
+      renderTimetable();
+    });
+
     // WebRTC Signaling over Ably
     channel.subscribe('call-offer', (msg) => {
       if (msg.data.targetUserId === state.user.id) {
@@ -325,6 +348,7 @@
     renderMembers();
     renderExpenses();
     renderDocuments();
+    renderTimetable();
     updateMapMarkers();
   }
 
@@ -796,6 +820,56 @@
           )
           .join('')
       : '<p class="muted">No matching documents found.</p>';
+  }
+
+  // ================= TIME TABLE =================
+  timetableForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!state.user?.isAdmin) return;
+    const item = {
+      id: crypto.randomUUID(),
+      day: document.getElementById('tt-day').value.trim(),
+      time: document.getElementById('tt-time').value.trim(),
+      title: document.getElementById('tt-title').value.trim(),
+      notes: document.getElementById('tt-notes').value.trim()
+    };
+    state.timetable.push(item);
+    saveLocal();
+    renderTimetable();
+    if (state.channel) state.channel.publish('timetable-added', item);
+    timetableForm.reset();
+  });
+
+  function deleteTimetableItem(id) {
+    if (!state.user?.isAdmin) return;
+    state.timetable = state.timetable.filter(t => t.id !== id);
+    saveLocal();
+    renderTimetable();
+    if (state.channel) state.channel.publish('timetable-deleted', { id });
+  }
+  window.__deleteTimetableItem = deleteTimetableItem;
+
+  function renderTimetable() {
+    timetableList.innerHTML = state.timetable.length
+      ? state.timetable
+          .map(
+            t => `
+        <div class="doc-item">
+          <div>
+            <strong>${escapeHtml(t.title)}</strong>
+            <div class="doc-meta">
+              ${escapeHtml(t.day)} • ${escapeHtml(t.time)}${t.notes ? ' • ' + escapeHtml(t.notes) : ''}
+            </div>
+          </div>
+          ${
+            state.user?.isAdmin
+              ? `<button class="btn btn-danger btn-xs" onclick="window.__deleteTimetableItem('${t.id}')">✕</button>`
+              : ''
+          }
+        </div>`
+          )
+          .join('')
+      : '<p class="muted">No schedule items added yet.</p>';
   }
 
   function escapeHtml(str) {
