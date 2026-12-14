@@ -10,7 +10,9 @@
     { id: 'static-6', title: 'Ticket', ownerName: 'Everyone', category: 'Tickets', fileName: 'Ticket.pdf', size: 44067, url: '/Ticket.pdf' },
     { id: 'static-7', title: 'Pass Image 1', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-12 at 9.23.25 PM.jpeg', size: 72347, url: '/WhatsApp%20Image%202026-12-12%20at%209.23.25%20PM.jpeg' },
     { id: 'static-8', title: 'Pass Image 2', ownerName: 'Everyone', category: 'Passes / Permits', fileName: 'WhatsApp Image 2026-12-13 at 12.11.17 PM.jpeg', size: 54440, url: '/WhatsApp%20Image%202026-12-13%20at%2012.11.17%20PM.jpeg' },
-    { id: 'static-9', title: 'Kartik Techfest Pass', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf', size: 125327, url: '/share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf' }
+    { id: 'static-9', title: 'Kartik Techfest Pass', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf', size: 125327, url: '/share-1797091025839-KARTIK_PARIKSHIT_KADAM_Techfest_Pass.pdf' },
+    { id: 'static-10', title: 'Darshil Techfest Pass', ownerName: 'Darshil', category: 'Passes / Permits', fileName: 'DARSHIL_RANJITSINH_POWAR_Techfest_Pass (2).pdf', size: 3316665, url: '/DARSHIL_RANJITSINH_POWAR_Techfest_Pass%20(2).pdf' },
+    { id: 'static-11', title: 'Kartik Techfest Pass (Full)', ownerName: 'Kartik', category: 'Passes / Permits', fileName: 'KARTIK_PARIKSHIT_KADAM_Techfest_Pass (1).pdf', size: 3336367, url: '/KARTIK_PARIKSHIT_KADAM_Techfest_Pass%20(1).pdf' }
   ];
 
   const state = {
